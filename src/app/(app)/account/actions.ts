@@ -27,3 +27,8 @@ export async function deleteAccount(f: FormData) {
   const { error } = await admin.auth.admin.deleteUser(user.id); if (error) redirect("/account?e=fail");
   await sb.auth.signOut(); redirect("/login");
 }
+export async function signOut() {
+  const sb = await supabaseServer();
+  await sb.auth.signOut();
+  redirect("/login");
+}
