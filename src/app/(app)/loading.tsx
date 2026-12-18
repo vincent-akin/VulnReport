@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="view"><div className="sk" style={{ height: 50, width: "45%" }} /><div className="sk" /><div className="sk" style={{ height: 200 }} /></div>; }

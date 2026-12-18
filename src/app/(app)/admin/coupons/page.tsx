@@ -1,0 +1,7 @@
+import { requirePlatformAdmin } from "@/lib/admin";
+import { createCoupon, toggleCoupon } from "../actions2";
+export default async function Page() {
+  const { admin } = await requirePlatformAdmin(); const { data } = await admin.from("coupons").select("id,code,percent_off,amount_off_minor,redeemed_count,max_redemptions,expires_at,active").order("created_at", { ascending: false }).limit(50);
+  return <div className="view"><h1>Coupons</h1><form action={createCoupon} className="card" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "16px 0" }}><input name="code" placeholder="CODE" style={{ width: 140 }} required /><select name="kind" style={{ width: 120 }}><option value="percent">percent off</option><option value="amount">amount off</option></select><input name="value" type="number" step="0.01" placeholder="value" style={{ width: 110 }} required /><input name="max" type="number" placeholder="max uses" style={{ width: 110 }} /><input name="days" type="number" defaultValue={30} style={{ width: 90 }} /><button className="btn">Create</button></form>
+    <div className="card" style={{ overflowX: "auto" }}><table><tbody>{data?.map(c => <tr key={c.id}><td className="mono">{c.code}</td><td>{c.percent_off ? `${c.percent_off}%` : `${(c.amount_off_minor ?? 0) / 100} off`}</td><td>{c.redeemed_count}/{c.max_redemptions ?? "∞"}</td><td>{c.active ? "active" : "off"}</td><td><form action={toggleCoupon.bind(null, c.id, !c.active)}><button className="btn">{c.active ? "Disable" : "Enable"}</button></form></td></tr>)}</tbody></table></div></div>;
+}

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function Settings() { return <div className="view"><h1>Settings</h1><div className="grid" style={{ marginTop: 16 }}><Link href="/settings/branding" className="card"><h2>Report branding</h2><p>Brand name, accent colour and footer for generated reports.</p></Link><Link href="/settings/support" className="card"><h2>Support access</h2><p>Let VulnReport support view your findings for a limited time.</p></Link></div></div>; }

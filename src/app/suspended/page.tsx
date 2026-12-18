@@ -1,0 +1,1 @@
+export default function Suspended() { return <div className="box"><h1>Organization suspended</h1><p>This organization is currently suspended. Contact support if you think this is a mistake.</p></div>; }
