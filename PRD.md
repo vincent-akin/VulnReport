@@ -2,7 +2,7 @@
 
 ## Product Requirements Document (PRD) & Technical Architecture (TAD)
 
-**Document version:** 1.0  
+**Document version:** 1.0.0  
 **Date:** December 9, 2026  
 **Product type:** Cybersecurity SaaS  
 **Primary audience:** Students, junior penetration testers, independent security consultants, and professional security teams  
