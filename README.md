@@ -8,4 +8,4 @@ Stack: Next.js 15, Supabase (Auth, Postgres with row-level security, Storage).
 - What is verified and known limits: `docs/STATUS.md`
 - Full spec: `docs/PRD.md`
 - Tests: `npm test` (unit), `npm run test:db` (migrations and security rules on a local Postgres)
-- Migrations: `supabase/migrations/0001` to `0009`
+- Migrations: `supabase/migrations/0001` to `0011`
