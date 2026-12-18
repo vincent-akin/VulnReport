@@ -38,3 +38,6 @@ table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mu);fon
 .donut{width:150px;display:block;margin:auto;transform:rotate(-90deg)}.donut circle{fill:none;stroke-width:14;animation:wid2 1.2s ease both}@keyframes wid2{from{stroke-dasharray:0 239}}
 .hero{text-align:center;padding:8px 0}.hero p{max-width:520px;margin:0 auto 14px}
 @media(max-width:860px){.og{grid-template-columns:1fr}.orbw{max-width:300px;margin:auto}}
+.drop{border:1.5px dashed var(--b3);border-radius:20px;padding:40px 20px;text-align:center;cursor:pointer;transition:.25s;background:rgba(25,81,252,.06)}
+.drop:hover,.drop.ov{background:rgba(25,81,252,.2);box-shadow:0 0 30px rgba(25,81,252,.35) inset}
+.drop .ic{color:var(--b4);animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}

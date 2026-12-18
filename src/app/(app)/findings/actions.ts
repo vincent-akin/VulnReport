@@ -43,16 +43,25 @@ export async function changeStatus(id: string, f: FormData) {
   await sb.rpc("write_audit", { p_org: orgId, p_action: "finding.status_changed", p_type: "finding", p_id: id, p_new: { from, to } });
   revalidatePath(`/findings/${id}`);
 }
-const OK = new Set(["png", "jpg", "jpeg", "txt", "pdf", "log"]);
-export async function addEvidence(id: string, f: FormData) {
-  const { sb, orgId, role } = await currentOrg(); if (!allowed("writeAssessments", role)) throw new Error("forbidden");
-  const file = f.get("file") as File | null; const ext = file?.name.split(".").pop()?.toLowerCase() ?? "";
-  if (!file || !OK.has(ext) || file.size === 0 || file.size > 10 * 1024 * 1024) throw new Error("Use a png, jpg, txt, log or pdf file up to 10 MB");
-  const path = `${orgId}/${id}/${randomUUID()}.${ext}`;
-  const up = await sb.storage.from("evidence").upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type || "application/octet-stream" }); if (up.error) throw new Error("Upload failed");
-  await sb.from("finding_evidence").insert({ organization_id: orgId, finding_id: id, storage_path: path, filename: file.name.slice(0, 200), size_bytes: file.size, content_type: file.type });
-  await sb.rpc("write_audit", { p_org: orgId, p_action: "evidence.added", p_type: "finding", p_id: id });
-  revalidatePath(`/findings/${id}`);
+const OK = new Set(["png", "jpg", "jpeg", "txt", "pdf", "log"]), EVMAX = 10 * 1024 * 1024;
+export async function prepareEvidence(id: string, filename: string, size: number): Promise<{ error: string } | { path: string; token: string }> {
+  try {
+    const { sb, orgId, role } = await currentOrg(); if (!allowed("writeAssessments", role)) return { error: "forbidden" };
+    const ext = filename.split(".").pop()?.toLowerCase() ?? ""; if (!z.string().uuid().safeParse(id).success || !OK.has(ext) || !Number.isInteger(size) || size <= 0 || size > EVMAX) return { error: "Use a png, jpg, txt, log or pdf file up to 10 MB." };
+    const { data: f } = await sb.from("findings").select("id").eq("id", id).maybeSingle(); if (!f) return { error: "Finding not found." };
+    const path = `${orgId}/${id}/${randomUUID()}.${ext}`, { data, error } = await sb.storage.from("evidence").createSignedUploadUrl(path); if (error || !data) return { error: "Could not prepare the upload." };
+    return { path, token: data.token };
+  } catch (e) { return { error: e instanceof Error ? e.message : "Could not prepare the upload." }; }
+}
+export async function finalizeEvidence(id: string, path: string, filename: string, contentType: string): Promise<{ error?: string }> {
+  try {
+    const { sb, orgId, role } = await currentOrg(); if (!allowed("writeAssessments", role)) return { error: "forbidden" };
+    if (!new RegExp(`^${orgId}/${id}/[0-9a-f-]{36}\\.(png|jpg|jpeg|txt|pdf|log)$`).test(path)) return { error: "Invalid upload." };
+    const dir = `${orgId}/${id}`, { data: list } = await sb.storage.from("evidence").list(dir, { search: path.split("/").pop() }); const obj = list?.find(o => `${dir}/${o.name}` === path);
+    const size = Number((obj?.metadata as { size?: number } | undefined)?.size ?? 0); if (!obj || size <= 0 || size > EVMAX) { await sb.storage.from("evidence").remove([path]); return { error: "The file is missing or too large." }; }
+    const { error } = await sb.from("finding_evidence").insert({ organization_id: orgId, finding_id: id, storage_path: path, filename: filename.slice(0, 200), size_bytes: size, content_type: contentType.slice(0, 100) }); if (error) return { error: "Could not record the evidence." };
+    await sb.rpc("write_audit", { p_org: orgId, p_action: "evidence.added", p_type: "finding", p_id: id }); revalidatePath(`/findings/${id}`); return {};
+  } catch (e) { return { error: e instanceof Error ? e.message : "Could not attach the file." }; }
 }
 export async function recordRetest(id: string, f: FormData) {
   const { sb, orgId, role } = await currentOrg(); if (!allowed("writeAssessments", role)) throw new Error("forbidden");

@@ -5,9 +5,11 @@ import { useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import Effects from "./Effects";
 import BootScreen from "./BootScreen";
+import { signOut } from "@/app/(app)/account/actions";
 const NAV = [
   ["/dashboard", "Dashboard", <path key="a" d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />],
   ["/assessments", "Assessments", <path key="b" d="M9 4h6M9 4a2 2 0 0 0-2 2H5v14h14V6h-2a2 2 0 0 0-2-2M9 12l2 2 4-4" />],
+  ["/import", "Import scan", <path key="m" d="M12 16V4M7 9l5-5 5 5M4 20h16" />],
   ["/findings", "Findings", <path key="c" d="M12 3l9 16H3zM12 10v4M12 17h.01" />],
   ["/radar", "Threat radar", <path key="g" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 12l6-5M12 16a4 4 0 1 0 0-8" />],
   ["/reports", "Reports", <path key="d" d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" />],
@@ -25,5 +27,5 @@ export default function Shell({ orgName, isAdmin, banners, children }: { orgName
       {NAV.map(([href, label, icon]) => <Link key={href} href={href} className={`nav ${path.startsWith(href) ? "on" : ""}`} data-tip={label}><svg className="ic" viewBox="0 0 24 24">{icon}</svg><span>{label}</span></Link>)}
       {isAdmin && <Link href="/admin" className={`nav ${path.startsWith("/admin") ? "on" : ""}`} data-tip="Platform admin"><svg className="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" /></svg><span>Platform admin</span></Link>}
       <div className="nav" style={{ marginTop: "auto" }}><i className="pulse" /><span>Encrypted session</span></div></aside>
-    <div><header className="top"><button className="ibtn" onClick={() => setCol(!col)} aria-label="Toggle sidebar"><svg className="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16" /></svg></button><b>{orgName}</b><span style={{ flex: 1 }} /><ThemeToggle /></header>{banners}{children}</div></div></>;
+    <div><header className="top"><button className="ibtn" onClick={() => setCol(!col)} aria-label="Toggle sidebar"><svg className="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16" /></svg></button><b>{orgName}</b><span style={{ flex: 1 }} /><ThemeToggle /><form action={signOut}><button className="ibtn" aria-label="Sign out" title="Sign out"><svg className="ic" viewBox="0 0 24 24"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" /></svg></button></form></header>{banners}{children}</div></div></>;
 }
